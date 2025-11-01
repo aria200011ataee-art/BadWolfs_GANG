@@ -493,3 +493,106 @@
             </p>
         </div>
     </footer>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content bg-dark-100 rounded-2xl p-6 md:p-8 max-w-3xl w-full mx-4 border border-primary">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold gradient-text">ویرایش محتوا</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white text-2xl">×</button>
+            </div>
+            <textarea id="editTextarea" class="edit-textarea"></textarea>
+            <div class="flex gap-4 mt-6 flex-col sm:flex-row">
+                <button onclick="saveEdit()" class="btn-primary px-6 py-3 rounded-lg text-white flex-1">
+                    💾 ذخیره تغییرات
+                </button>
+                <button onclick="closeModal()" class="bg-gray-700 hover:bg-gray-600 px-6 py-3 rounded-lg text-white flex-1">
+                    ❌ لغو
+                </button>
+            </div>
+            <p class="text-gray-400 text-sm mt-4 text-center">
+                💡 نکته: تغییرات شما در حا��ظه موقت ذخیره می‌شود. برای ذخیره دائمی، محتوا را کپی کنید.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let currentSection = '';
+        let savedContent = {};
+
+        function editSection(sectionId) {
+            currentSection = sectionId;
+            const content = document.getElementById(sectionId + '-content');
+            const modal = document.getElementById('editModal');
+            const textarea = document.getElementById('editTextarea');
+
+            textarea.value = content.innerHTML;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('active');
+            currentSection = '';
+        }
+
+        function saveEdit() {
+            if (!currentSection) return;
+
+            const textarea = document.getElementById('editTextarea');
+            const content = document.getElementById(currentSection + '-content');
+
+            content.innerHTML = textarea.value;
+
+            // Save to memory
+            savedContent[currentSection] = textarea.value;
+
+            closeModal();
+
+            // Show success message
+            showNotification('✅ تغییرات با موفقیت ذخیره شد!');
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-primary text-white px-6 py-3 rounded-lg shadow-lg z-[9999] animate-fade-in';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Close modal on outside click
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+
+</body>
+</html>
